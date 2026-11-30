@@ -4,6 +4,7 @@ interface Props {
   description: string;
   lang?: string;
   bare?: boolean;
+  localized?: boolean;
 }
 
 import Footer from '../components/Footer.astro';
@@ -13,7 +14,7 @@ import '../styles/tailwind.css';
 import '@fontsource-variable/inter';
 import '@fontsource/jacques-francois/latin.css';
 
-const { title, description, lang = 'es', bare = false } = Astro.props;
+const { title, description, lang = 'es', bare = false, localized = true } = Astro.props;
 const siteUrl = Astro.url.origin;
 const currentPath = Astro.url.pathname;
 
@@ -81,16 +82,20 @@ const websiteLd = {
     <meta property="og:locale" content={normalizedLang === 'en' ? 'en_US' : 'es_CL'} />
     <meta property="og:image" content="/social.jpg" />
     {
-      supportedLocales.map((loc) => {
-        const href = loc === 'es' ? stripEnPrefix(currentPath) : ensureEnPrefix(currentPath);
-        return <link rel="alternate" hreflang={loc} href={new URL(href, siteUrl).href} />;
-      })
+      localized && (
+        <>
+          {supportedLocales.map((loc) => {
+            const href = loc === 'es' ? stripEnPrefix(currentPath) : ensureEnPrefix(currentPath);
+            return <link rel="alternate" hreflang={loc} href={new URL(href, siteUrl).href} />;
+          })}
+          <link
+            rel="alternate"
+            hreflang="x-default"
+            href={new URL(stripEnPrefix(currentPath), siteUrl).href}
+          />
+        </>
+      )
     }
-    <link
-      rel="alternate"
-      hreflang="x-default"
-      href={new URL(stripEnPrefix(currentPath), siteUrl).href}
-    />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
@@ -138,6 +143,28 @@ const websiteLd = {
          status bar. El home (bare) sí pinta edge-to-edge: su hero lo cubre. */
       body:not(.is-bare) {
         padding-top: env(safe-area-inset-top, 0px);
+      }
+
+      .skip-content:not(:focus) {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      .skip-content:focus {
+        position: fixed;
+        z-index: 60;
+        top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+        left: 0.75rem;
+        padding: 0.6rem 0.85rem;
+        border: 1px solid #171717;
+        outline: 2px solid white;
+        background: white;
+        color: black;
       }
 
       /* Botones, inputs y elementos interactivos usan la sans (Inter) */

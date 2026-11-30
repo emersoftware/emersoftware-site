@@ -21,6 +21,7 @@ const t = getDictionary(lang);
 ---
 
 <Layout title={t.metaTitle} description={t.metaDescription} lang={lang} bare>
+  <a class="skip-content" href="#main-content">Skip to content</a>
   <!-- The hero stays fixed while the sheet covers it. h-lvh: it always covers
        the full physical screen (notch to home indicator) regardless of the
        Safari bar state — zero reflow on collapse and the gradient reaches the
@@ -46,12 +47,11 @@ const t = getDictionary(lang);
     </div>
 
     <div data-hero-overlay class="relative h-svh">
-      <GuestCards lang={lang} />
       <div class="relative z-10 flex h-full items-end">
         <div
           class="w-full min-w-0 px-5 pb-36 md:px-12 md:pb-48 lg:px-16 lg:pb-32"
         >
-          <div class="w-[calc(100%-4.75rem)] max-w-2xl min-w-0 md:w-full">
+          <div class="w-full max-w-2xl min-w-0">
             <GitHubLatestCommit lang={lang} class="mb-4 flex w-full" />
 
             <div class="fade-in">
@@ -91,15 +91,13 @@ const t = getDictionary(lang);
                 <LinkedInIcon class="size-4" />
                 <span>LinkedIn</span>
               </a>
-              <button
-                id="emailButtonMobile"
+              <a
+                href={`mailto:${t.hero.email}`}
                 class="hero-pill flex min-w-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white backdrop-blur-md hover:bg-white/20"
               >
                 <Mail class="size-4" />
                 <span>email</span>
-                <Copy id="copyEmailMobile" class="size-4" />
-                <CopyCheck id="copyEmailCheckMobile" class="hidden size-4" />
-              </button>
+              </a>
             </nav>
 
             <nav class="mt-8 hidden flex-wrap gap-3 md:flex">
@@ -154,7 +152,7 @@ const t = getDictionary(lang);
     <div class="bg-white pb-[env(safe-area-inset-bottom,0px)] shadow-2xl">
       <SectionNav lang={lang} />
 
-      <div class="px-6 py-16 md:px-12 md:py-20">
+      <main id="main-content" tabindex="-1" class="px-6 py-16 md:px-12 md:py-20">
         <section id={t.sectionIds.experience} data-section={t.sectionIds.experience}>
           <Experience lang={lang} />
         </section>
@@ -178,7 +176,9 @@ const t = getDictionary(lang);
         >
           <Contact lang={lang} />
         </section>
-      </div>
+
+        <GuestCards lang={lang} />
+      </main>
 
       <Footer lang={lang} currentPath={Astro.url.pathname} />
     </div>
@@ -227,7 +227,8 @@ const t = getDictionary(lang);
   }
 
   /* Native anchors must land below the top band + sticky nav. */
-  [data-section] {
+  [data-section],
+  #main-content {
     scroll-margin-top: calc(
       env(safe-area-inset-top, 0px) + var(--sheet-top) + 3.5rem + var(--section-anchor-gap)
     );
@@ -271,7 +272,6 @@ const t = getDictionary(lang);
   }
 
   setupEmailButton('#emailButtonDesktop', '#copyEmailDesktop', '#copyEmailCheckDesktop');
-  setupEmailButton('#emailButtonMobile', '#copyEmailMobile', '#copyEmailCheckMobile');
 </script>
 
 <script>

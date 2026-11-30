@@ -20,7 +20,7 @@ const turnstileSiteKey =
 
 const copy = isEnglish
   ? {
-      boardLabel: 'Notes and drawings left by visitors',
+      heading: 'Guestbook',
       viewCard: 'View card by',
       viewDialogLabel: 'Expanded visitor card',
       starter: 'leave an idea, a hello, or a tiny doodle',
@@ -51,10 +51,10 @@ const copy = isEnglish
       invalidDrawing: 'Draw something first.',
       signatureRequired: 'Add a signature.',
       rateLimited: 'That is enough cards for now. Try again later.',
-      saved: 'Your card is now in the hero.',
+      saved: 'Your card is now in the guestbook.',
     }
   : {
-      boardLabel: 'Notas y dibujos que dejaron visitantes',
+      heading: 'Libro de visitas',
       viewCard: 'Ver tarjeta de',
       viewDialogLabel: 'Tarjeta de visitante ampliada',
       starter: 'dejame una idea, un saludo o un dibujito',
@@ -85,21 +85,33 @@ const copy = isEnglish
       invalidDrawing: 'Dibuja algo primero.',
       signatureRequired: 'Agrega una firma.',
       rateLimited: 'Ya dejaste suficientes tarjetas por ahora. Vuelve más tarde.',
-      saved: 'Tu tarjeta ya está en el hero.',
+      saved: 'Tu tarjeta ya está en el libro de visitas.',
     };
 ---
 
-<div
+<section
+  id="guestbook"
+  data-section="guestbook"
+  aria-labelledby="guestbook-heading"
   data-guest-cards
   data-sitekey={turnstileSiteKey}
   data-copy={JSON.stringify(copy)}
-  data-hero-fade
-  class="guest-cards-layer"
+  class="mt-20 md:mt-28"
 >
-  <div class="guest-cards-board" data-card-board aria-label={copy.boardLabel}>
+  <h2 id="guestbook-heading" class="text-lg text-black lg:text-2xl">{copy.heading}</h2>
+  <div class="guest-cards-board" data-card-board>
+    <button
+      type="button"
+      class="guest-card guest-card--add"
+      data-add-card
+      aria-haspopup="dialog"
+    >
+      <span class="guest-card-plus" aria-hidden="true">+</span>
+      <span>{copy.add}</span>
+    </button>
+
     <article
       class="guest-card guest-card--starter"
-      data-slot="0"
       data-view-card
       role="button"
       tabindex="0"
@@ -110,8 +122,7 @@ const copy = isEnglish
     </article>
 
     <article
-      class="guest-card guest-card--starter guest-card--starter-doodle"
-      data-slot="1"
+      class="guest-card guest-card--starter"
       data-view-card
       role="button"
       tabindex="0"
@@ -126,17 +137,6 @@ const copy = isEnglish
       </svg>
       <span class="guest-card-signature">— {copy.starterSignature}</span>
     </article>
-
-    <button
-      type="button"
-      class="guest-card guest-card--add"
-      data-add-card
-      data-slot="7"
-      aria-haspopup="dialog"
-    >
-      <span class="guest-card-plus" aria-hidden="true">+</span>
-      <span>{copy.add}</span>
-    </button>
   </div>
 
   <p class="guest-card-toast" data-card-toast role="status" aria-live="polite"></p>
@@ -239,143 +239,72 @@ const copy = isEnglish
     </button>
     <div class="guest-card-view-host" data-card-view-host></div>
   </dialog>
-</div>
+</section>
 
 <style is:global>
-  .guest-cards-layer {
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    z-index: 20;
-    opacity: var(--hero-visibility, 1);
-  }
-
   .guest-cards-board {
-    position: absolute;
-    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.9rem, 2.4vw, 1.5rem);
+    max-width: 46rem;
+    margin-block-start: 2rem;
   }
 
   .guest-card {
-    --card-rotation: 0deg;
-    pointer-events: auto;
-    position: absolute;
+    position: relative;
     display: grid;
-    width: clamp(7.4rem, 9.5vw, 9.25rem);
+    min-width: 0;
     aspect-ratio: 1;
     margin: 0;
     overflow: hidden;
     border: 1px solid rgb(28 25 20 / 15%);
-    /* Smooth, low-cost WebKit fallback; supporting browsers upgrade it to a true squircle. */
     border-radius: 29%;
     corner-shape: squircle;
     background: #fff9e8;
-    box-shadow:
-      0 1.1rem 2rem rgb(0 0 0 / 22%),
-      inset 0 0 0 1px rgb(255 255 255 / 55%);
+    box-shadow: 0 0.3rem 0.8rem rgb(0 0 0 / 9%);
     color: #11100e;
-    animation: guest-card-drop 780ms cubic-bezier(0.22, 0.9, 0.35, 1.15) both;
-    animation-delay: calc(180ms + var(--drop-order, 0) * 105ms);
-    transform: rotate(var(--card-rotation));
-    transform-origin: 50% 55%;
     transition:
       translate 190ms ease,
-      rotate 190ms ease,
-      scale 190ms ease,
       box-shadow 190ms ease;
   }
 
-  .guest-card:hover {
-    z-index: 3;
-    translate: 0 -0.38rem;
-    rotate: 1deg;
-    scale: 1.025;
-    box-shadow:
-      0 1.65rem 2.8rem rgb(0 0 0 / 32%),
-      inset 0 0 0 1px rgb(255 255 255 / 65%);
-  }
-
-  .guest-card[data-slot='0'] {
-    --card-rotation: -8deg;
-    --drop-order: 0;
-    top: 18%;
-    left: 53%;
-  }
-
-  .guest-card[data-slot='1'] {
-    --card-rotation: 6deg;
-    --drop-order: 3;
-    top: 11%;
-    left: 69%;
-  }
-
-  .guest-card[data-slot='2'] {
-    --card-rotation: 11deg;
-    --drop-order: 5;
-    top: 22%;
-    left: 83%;
-  }
-
-  .guest-card[data-slot='3'] {
-    --card-rotation: 4deg;
-    --drop-order: 1;
-    top: 42%;
-    left: 59%;
-  }
-
-  .guest-card[data-slot='4'] {
-    --card-rotation: -7deg;
-    --drop-order: 4;
-    top: 44%;
-    left: 75%;
-  }
-
-  .guest-card[data-slot='5'] {
-    --card-rotation: 8deg;
-    --drop-order: 7;
-    top: 49%;
-    left: 87%;
-  }
-
-  .guest-card[data-slot='6'] {
-    --card-rotation: -3deg;
-    --drop-order: 2;
-    top: 64%;
-    left: 68%;
-  }
-
-  .guest-card[data-slot='7'] {
-    --card-rotation: -10deg;
-    --drop-order: 6;
-    right: -0.65rem;
-    bottom: clamp(3.7rem, 4.75vw, 4.625rem);
+  @media (hover: hover) {
+    .guest-card:hover {
+      translate: 0 -0.18rem;
+      box-shadow: 0 0.55rem 1rem rgb(0 0 0 / 14%);
+    }
   }
 
   .guest-card--starter,
   .guest-card--visitor {
-    place-items: center;
-    padding: 1.1rem;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.65rem 0.8rem;
     cursor: pointer;
     text-align: center;
   }
 
-  .guest-card--starter:focus-visible,
-  .guest-card--visitor:focus-visible {
+  .guest-card:focus-visible {
     outline: 3px solid #ed8936;
     outline-offset: 4px;
-  }
-
-  .guest-card--starter-doodle {
-    padding: 0.75rem;
   }
 
   .guest-card--starter p,
   .guest-card--visitor p {
     position: relative;
     z-index: 2;
+    display: -webkit-box;
+    grid-row: 1;
+    min-width: 0;
+    max-height: 100%;
     margin: 0;
+    overflow: hidden;
     overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
     font-family: 'Jacques Francois', serif;
-    font-size: clamp(0.78rem, 1.05vw, 1rem);
+    font-size: clamp(0.75rem, 1.1vw, 0.94rem);
     line-height: 1.25;
     white-space: pre-wrap;
     border-radius: 0.5rem;
@@ -386,11 +315,11 @@ const copy = isEnglish
   }
 
   .guest-card-signature {
-    position: absolute;
     z-index: 2;
-    right: 15%;
-    bottom: 11%;
-    max-width: 70%;
+    grid-row: 2;
+    justify-self: end;
+    max-width: 100%;
+    margin-inline-end: 0.3rem;
     overflow: hidden;
     color: #302e2a;
     font-family: 'Jacques Francois', serif !important;
@@ -410,7 +339,7 @@ const copy = isEnglish
     top: 11%;
     left: 11%;
     width: 78%;
-    height: 68%;
+    height: 65%;
     color: #090909;
     opacity: 0.9;
   }
@@ -428,24 +357,9 @@ const copy = isEnglish
     place-content: center;
     gap: 0.1rem;
     cursor: pointer;
-    border: 1px solid rgb(28 25 20 / 15%);
-    background: #fff9e8;
+    border-style: dashed;
+    background: #fffdf6;
     font-family: 'Inter', sans-serif;
-    transition:
-      background-color 180ms ease,
-      translate 190ms ease,
-      rotate 190ms ease,
-      scale 190ms ease,
-      box-shadow 190ms ease;
-  }
-
-  .guest-card--add:hover {
-    background: #fff9e8;
-  }
-
-  .guest-card--add:focus-visible {
-    outline: 3px solid #ed8936;
-    outline-offset: 4px;
   }
 
   .guest-card--add > span {
@@ -561,30 +475,17 @@ const copy = isEnglish
   }
 
   .guest-card.guest-card--expanded {
-    position: relative;
-    top: auto;
-    right: auto;
-    bottom: auto;
-    left: auto;
     width: min(82vw, 22rem);
+    padding: 1.25rem;
     cursor: default;
-    animation: none;
-    transform: none;
     translate: none;
-    rotate: none;
-    scale: none;
-    box-shadow: 0 2rem 6rem rgb(0 0 0 / 42%);
-  }
-
-  .guest-card.guest-card--expanded:hover {
-    translate: none;
-    rotate: none;
-    scale: none;
     box-shadow: 0 2rem 6rem rgb(0 0 0 / 42%);
   }
 
   .guest-card.guest-card--expanded p {
-    max-width: 72%;
+    display: block;
+    width: min(100%, 16rem);
+    justify-self: center;
     font-size: clamp(1rem, 4vw, 1.35rem);
   }
 
@@ -957,101 +858,10 @@ const copy = isEnglish
     background: rgb(255 249 232 / 88%);
   }
 
-  @keyframes guest-card-drop {
-    0% {
-      opacity: 0;
-      transform: translate3d(-9rem, -75vh, 0) rotate(calc(var(--card-rotation) - 24deg));
-    }
-    72% {
-      opacity: 1;
-      transform: translate3d(0, 0.8rem, 0) rotate(calc(var(--card-rotation) + 2deg));
-    }
-    88% {
-      transform: translate3d(0, -0.25rem, 0) rotate(calc(var(--card-rotation) - 1deg));
-    }
-    100% {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) rotate(var(--card-rotation));
-    }
-  }
-
   @media (max-width: 47.99rem) {
     .guest-cards-board {
-      --mobile-card-size: clamp(4.6rem, 22vw, 5.5rem);
-      --mobile-card-gap: 1.25rem;
-    }
-
-    .guest-card {
-      width: var(--mobile-card-size);
-      box-shadow:
-        0 0.65rem 1.3rem rgb(0 0 0 / 25%),
-        inset 0 0 0 1px rgb(255 255 255 / 55%);
-    }
-
-    .guest-card[data-slot='0'] {
-      top: 11%;
-      right: calc(3% + var(--mobile-card-size) + var(--mobile-card-gap));
-      left: auto;
-    }
-
-    .guest-card[data-slot='1'] {
-      --drop-order: 1;
-      top: 8%;
-      right: 3%;
-      left: auto;
-    }
-
-    .guest-card[data-slot='2'] {
-      --drop-order: 3;
-      top: 23%;
-      right: calc(-0.35rem + var(--mobile-card-size) + var(--mobile-card-gap));
-      left: auto;
-    }
-
-    .guest-card[data-slot='3'] {
-      --drop-order: 4;
-      top: 26%;
-      right: -0.35rem;
-      left: auto;
-    }
-
-    .guest-card[data-slot='4'],
-    .guest-card[data-slot='5'],
-    .guest-card[data-slot='6'] {
-      display: none;
-    }
-
-    .guest-card[data-slot='7'] {
-      --drop-order: 2;
-      top: auto;
-      right: -0.4rem;
-      bottom: clamp(2.3rem, 11vw, 2.75rem);
-      left: auto;
-    }
-
-    .guest-card--starter,
-    .guest-card--visitor {
-      padding: 0.62rem;
-    }
-
-    .guest-card--starter p,
-    .guest-card--visitor p {
-      font-size: 0.65rem;
-      line-height: 1.18;
-    }
-
-    .guest-card-signature {
-      right: 14%;
-      bottom: 9%;
-      font-size: 0.52rem;
-    }
-
-    .guest-card-plus {
-      font-size: 1.65rem;
-    }
-
-    .guest-card--add > span:last-child {
-      font-size: 0.68rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 24rem;
     }
 
     .guest-card-dialog {
@@ -1077,7 +887,6 @@ const copy = isEnglish
 
   @media (prefers-reduced-motion: reduce) {
     .guest-card {
-      animation: none;
       transition: none;
     }
 
@@ -1155,10 +964,9 @@ const copy = isEnglish
         }, 3500);
       };
 
-      const createCard = (card, slot) => {
+      const createCard = (card) => {
         const article = document.createElement('article');
         article.className = 'guest-card guest-card--visitor';
-        article.dataset.slot = String(slot);
         article.dataset.cardId = card.id;
         article.dataset.viewCard = '';
         article.tabIndex = 0;
@@ -1206,8 +1014,8 @@ const copy = isEnglish
 
       const renderVisitorCards = () => {
         board.querySelectorAll('.guest-card--visitor').forEach((card) => card.remove());
-        visitorCards.slice(0, maxVisitorCards).forEach((card, index) => {
-          board.insertBefore(createCard(card, index + 2), addButton);
+        visitorCards.slice(0, maxVisitorCards).forEach((card) => {
+          board.append(createCard(card));
         });
       };
 
@@ -1234,7 +1042,6 @@ const copy = isEnglish
             event: 'guest_cards_load_failed',
             errorName: error instanceof Error ? error.name : 'UnknownError',
           });
-          // The starter cards keep the hero useful if the network is unavailable.
         }
       };
 
@@ -1430,7 +1237,6 @@ const copy = isEnglish
         if (!viewDialog || !viewHost) return;
         const expandedCard = card.cloneNode(true);
         expandedCard.classList.add('guest-card--expanded');
-        expandedCard.removeAttribute('data-slot');
         expandedCard.removeAttribute('data-view-card');
         expandedCard.removeAttribute('role');
         expandedCard.removeAttribute('tabindex');

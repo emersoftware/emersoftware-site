@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { displayDate } from '../lib/format';
-import { isSupportedLocale, defaultLocale } from '../i18n/config';
+import { isSupportedLocale, defaultLocale, type SupportedLocale } from '../i18n/config';
 import { getDictionary } from '../i18n/dictionaries';
 
 interface Props {
@@ -16,8 +16,9 @@ interface ListItem {
   title: string;
   date: Date;
   href: string;
+  lang: SupportedLocale;
   /** Set for posts that live on another site; the link opens there. */
-  external?: { source: string; lang: string };
+  external?: { source: string };
 }
 
 const blogPosts: ListItem[] = (await getCollection('blog'))
@@ -26,13 +27,15 @@ const blogPosts: ListItem[] = (await getCollection('blog'))
     title: post.data.title,
     date: post.data.publishedAt,
     href: `/blog/${post.id}`,
+    lang: 'es',
   }));
 
 const externalPosts: ListItem[] = (await getCollection('externalPosts')).map((post) => ({
   title: post.data.title,
   date: post.data.publishedAt,
   href: post.data.url,
-  external: { source: post.data.source, lang: post.data.lang },
+  lang: post.data.lang,
+  external: { source: post.data.source },
 }));
 
 const items = [...blogPosts, ...externalPosts].sort(
@@ -52,18 +55,23 @@ const items = [...blogPosts, ...externalPosts].sort(
             {...(item.external && { target: '_blank', rel: 'noopener noreferrer' })}
           >
             <span class="text-graphite-400 w-3 shrink-0">-</span>
-            <span class="transition-colors group-hover:text-orange-500">{item.title}</span>
+            <span lang={item.lang} class="transition-colors group-hover:text-orange-500">
+              {item.title}
+            </span>
             <span class="text-graphite-400">-</span>
             <span class="text-graphite-500 flex-1">{displayDate(item.date, lang)}</span>
             <span class="shrink-0 text-black underline-offset-2 transition-colors group-hover:text-orange-500 group-hover:underline">
               {item.external ? (
                 <>
                   [ {item.external.source}
-                  {item.external.lang !== lang && ` · ${item.external.lang.toUpperCase()}`}{' '}
+                  {item.lang !== lang && ` · ${item.lang.toUpperCase()}`}{' '}
                   <span aria-hidden="true">↗</span> ]
                 </>
               ) : (
-                <>[ {t.list.read} ]</>
+                <>
+                  [ {t.list.read}
+                  {item.lang !== lang && ` · ${item.lang.toUpperCase()}`} ]
+                </>
               )}
             </span>
           </a>

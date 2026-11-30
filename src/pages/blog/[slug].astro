@@ -26,6 +26,7 @@ const rt = entry ? readingTime(entry.body) : '';
   title={entry ? `${data.title} | Emerson Software` : 'Post not found | Emerson Software'}
   description={entry ? data.description : 'The requested blog post does not exist.'}
   {lang}
+  localized={false}
   bare
 >
   {
@@ -100,6 +101,7 @@ const rt = entry ? readingTime(entry.body) : '';
           <Footer
             lang={lang}
             currentPath={Astro.url.pathname}
+            showLangSwitch={false}
             class="mt-0 [&_a]:!text-white/80 [&_a:hover]:!text-white [&_p]:!text-white/80 [&_span]:!text-white/50"
           />
         </main>

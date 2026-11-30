@@ -254,17 +254,6 @@ const es: Dictionary = {
       techs: [],
     },
     {
-      title: 'Themis',
-      summary: 'IA que encuentra señales de riesgo en licitaciones públicas.',
-      description:
-        'Una plataforma de auditoría automatizada que analiza licitaciones de Mercado Público para detectar incumplimientos normativos, patrones sospechosos e irregularidades. Ganó el primer lugar del track Legacy en Platanus Hack 25.',
-      image: '/themis-mini.jpeg',
-      imageSize: 'md',
-      link: 'https://themis.lat',
-      repo: 'https://github.com/v4rgas/themis.lat',
-      techs: [],
-    },
-    {
       title: 'The Stack',
       summary: 'Un rincón para descubrir la tecnología que se crea en Latinoamérica (pronto a cerrarse).',
       description:
@@ -433,17 +422,6 @@ const en: Dictionary = {
         'A dataset and visualization that reconstruct the trajectories of Chilean startups: pivots, rebrands, funding rounds, acquisitions, and shutdowns, with dates and verifiable sources.',
       link: 'https://startups.emersoftware.cl',
       repo: 'https://github.com/emersoftware/startups',
-      techs: [],
-    },
-    {
-      title: 'Themis',
-      summary: 'AI that uncovers risk signals in public tenders.',
-      description:
-        'An automated auditing platform that analyzes Mercado Público tenders to detect regulatory violations, suspicious patterns, and irregularities. It won first place in the Legacy track at Platanus Hack 25.',
-      image: '/themis-mini.jpeg',
-      imageSize: 'md',
-      link: 'https://themis.lat',
-      repo: 'https://github.com/v4rgas/themis.lat',
       techs: [],
     },
     {

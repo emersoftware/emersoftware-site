@@ -23,6 +23,12 @@ const TURNSTILE_SITE_KEY =
 
 <form id="contact-form" method="POST" class="mt-8 flex w-full flex-col lg:text-lg">
   <h3 class="text-center text-lg text-black lg:text-2xl">{t.contact.form.sendMeAMessage}</h3>
+  <a
+    href={`mailto:${t.hero.email}`}
+    class="text-graphite-700 mx-auto mt-4 w-fit rounded-sm text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+  >
+    {t.hero.email}
+  </a>
   <div class="flex">
     <div class="hidden w-1/2 items-center justify-start md:flex">
       <img src="/cats.jpeg" alt="" class="w-80 lg:w-96" loading="lazy" decoding="async" />
@@ -32,7 +38,7 @@ const TURNSTILE_SITE_KEY =
         >{t.contact.form.emailLabel}</label
       >
       <input
-        class="contact-serif fade-in-delay-100 border-graphite-300 placeholder-graphite-400 w-full border-b bg-white py-2 font-serif text-black placeholder:font-serif focus:border-orange-500 focus:outline-none"
+        class="contact-serif fade-in-delay-100 border-graphite-300 placeholder-graphite-400 w-full border-b bg-white py-2 font-serif text-black placeholder:font-serif focus:border-orange-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-graphite-700"
         type="email"
         name="email"
         id="email"
@@ -43,7 +49,7 @@ const TURNSTILE_SITE_KEY =
         >{t.contact.form.messageLabel}</label
       >
       <textarea
-        class="contact-serif notebook-textarea fade-in-delay-200 placeholder-graphite-400 mt-2 h-40 w-full resize-none rounded-none border-0 px-1 font-serif text-black placeholder:font-serif focus:outline-none"
+        class="contact-serif notebook-textarea fade-in-delay-200 placeholder-graphite-400 mt-2 h-40 w-full resize-none rounded-none border-0 px-1 font-serif text-black placeholder:font-serif focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-graphite-700"
         name="message"
         id="message"
         cols="30"

@@ -6,12 +6,14 @@ interface Props {
   lang?: string;
   currentPath?: string;
   class?: string;
+  showLangSwitch?: boolean;
 }
 
 const {
   lang: rawLang = defaultLocale,
   currentPath = Astro.url.pathname,
   class: className = '',
+  showLangSwitch = true,
 } = Astro.props as Props;
 const lang = isSupportedLocale(rawLang) ? rawLang : defaultLocale;
 const currentYear = new Date().getFullYear();
@@ -27,7 +29,7 @@ const currentYear = new Date().getFullYear();
       </p>
     </div>
     <div class="flex items-center gap-6">
-      <LangSwitch lang={lang} currentPath={currentPath} />
+      {showLangSwitch && <LangSwitch lang={lang} currentPath={currentPath} />}
       <a
         href="https://github.com/emersoftware"
         class="text-graphite-600 text-sm transition-colors hover:text-orange-500"
