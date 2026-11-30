@@ -294,8 +294,6 @@ const copy = isEnglish
   .guest-cards-board .guest-card--add {
     grid-area: 2 / 3;
     rotate: -4deg;
-    border-color: #69582f;
-    background: #ffefb5;
   }
 
   .guest-card {
@@ -404,8 +402,6 @@ const copy = isEnglish
     place-content: center;
     gap: 0.1rem;
     cursor: pointer;
-    border-style: dashed;
-    background: #fffdf6;
     font-family: 'Inter', sans-serif;
     font-size: clamp(0.64rem, 1vw, 0.9rem);
   }
@@ -1011,13 +1007,8 @@ const copy = isEnglish
       display: none;
     }
 
-    .guest-cards-board article:nth-of-type(2),
-    .guest-cards-board article:nth-of-type(3) {
+    .guest-cards-board article:nth-of-type(2) {
       display: grid;
-    }
-
-    .guest-cards-board:has(.guest-card--visitor) article:nth-of-type(2) {
-      display: none;
     }
   }
 
