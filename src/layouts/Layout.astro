@@ -365,11 +365,13 @@ const websiteLd = {
         font-family: 'Inter', sans-serif !important;
       }
 
-      @media (max-height: 440px) {
+      @media (max-height: 440px), (max-width: 600px) and (max-height: 535px) and (orientation: portrait) {
         [data-hero-shade] {
           display: block;
           height: 100%;
-          background: linear-gradient(to top, #000, rgb(0 0 0 / 60%) 48%, transparent);
+          background:
+            linear-gradient(90deg, rgb(0 0 0 / 44%), transparent 72%),
+            linear-gradient(to top, #000, rgb(0 0 0 / 60%) 48%, transparent);
         }
 
         [data-hero-overlay] {
