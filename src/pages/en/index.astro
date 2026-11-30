@@ -230,6 +230,7 @@ const t = getDictionary(lang);
 
   /* Native anchors must land below the top band + sticky nav. */
   [data-section],
+  :global(#guestbook),
   #main-content {
     scroll-margin-top: calc(
       env(safe-area-inset-top, 0px) + var(--sheet-top) + 3.5rem + var(--section-anchor-gap)
