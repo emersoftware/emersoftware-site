@@ -926,6 +926,34 @@ const copy = isEnglish
     background: rgb(255 249 232 / 88%);
   }
 
+  @media (min-width: 1440px) and (min-height: 600px) {
+    [data-hero-cards] {
+      align-self: start;
+      justify-self: start;
+      width: min(100%, 30.5rem, 53svh);
+      margin-block-start: clamp(2rem, 10svh, 8rem);
+    }
+
+    .guest-cards-board {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      column-gap: clamp(0.6rem, 1.1vw, 1.2rem);
+      row-gap: 1.65rem;
+    }
+
+    .guest-cards-board article {
+      grid-column: span 2;
+      padding: clamp(0.4rem, 1.4svh, 0.9rem);
+    }
+
+    .guest-cards-board article:nth-of-type(4) {
+      grid-area: 2 / 2 / auto / span 2;
+    }
+
+    .guest-cards-board .guest-card--add {
+      grid-area: 2 / 4 / auto / span 2;
+    }
+  }
+
   @media (max-width: 920px) and (orientation: portrait) {
     [data-hero-cards] {
       align-self: start;

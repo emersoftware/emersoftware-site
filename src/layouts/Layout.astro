@@ -320,6 +320,29 @@ const websiteLd = {
         min-width: 0;
       }
 
+      @media (min-width: 1440px) and (min-height: 600px) {
+        [data-hero-overlay] {
+          width: min(82%, 95rem);
+          margin-inline: auto;
+          grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+          padding-inline: 0;
+        }
+
+        [data-hero-content] {
+          align-self: center;
+        }
+
+        [data-hero-summary] h1 {
+          font-size: clamp(2.5rem, 2.7vw, 3.25rem);
+          line-height: 1.12;
+        }
+
+        [data-hero-summary] .hero-latest-commit {
+          width: fit-content;
+          max-width: min(100%, 32rem);
+        }
+      }
+
       @media (max-width: 920px) and (orientation: portrait) {
         .hero-photo {
           object-position: center bottom;
