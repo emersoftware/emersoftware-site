@@ -23,6 +23,8 @@ const copy = isEnglish
       heading: 'Guestbook',
       viewCard: 'View card by',
       viewDialogLabel: 'Expanded visitor card',
+      previousCard: 'Previous card',
+      nextCard: 'Next card',
       starter: 'leave an idea, a hello, or a tiny doodle',
       starterSignature: 'emerson',
       add: 'Add',
@@ -51,12 +53,14 @@ const copy = isEnglish
       invalidDrawing: 'Draw something first.',
       signatureRequired: 'Add a signature.',
       rateLimited: 'That is enough cards for now. Try again later.',
-      saved: 'Your card is now in the guestbook.',
+      saved: 'Your card is now in the hero.',
     }
   : {
       heading: 'Libro de visitas',
       viewCard: 'Ver tarjeta de',
       viewDialogLabel: 'Tarjeta de visitante ampliada',
+      previousCard: 'Tarjeta anterior',
+      nextCard: 'Tarjeta siguiente',
       starter: 'dejame una idea, un saludo o un dibujito',
       starterSignature: 'emerson',
       add: 'Añadir',
@@ -85,21 +89,19 @@ const copy = isEnglish
       invalidDrawing: 'Dibuja algo primero.',
       signatureRequired: 'Agrega una firma.',
       rateLimited: 'Ya dejaste suficientes tarjetas por ahora. Vuelve más tarde.',
-      saved: 'Tu tarjeta ya está en el libro de visitas.',
+      saved: 'Tu tarjeta ya está en el hero.',
     };
 ---
 
 <section
-  id="guestbook"
-  data-section="guestbook"
+  data-hero-cards
   aria-labelledby="guestbook-heading"
   data-guest-cards
   data-sitekey={turnstileSiteKey}
   data-copy={JSON.stringify(copy)}
-  class="mt-20 md:mt-28"
 >
-  <h2 id="guestbook-heading" class="text-lg text-black lg:text-2xl">{copy.heading}</h2>
-  <div class="guest-cards-board" data-card-board>
+  <h2 id="guestbook-heading" class="sr-only">{copy.heading}</h2>
+  <div class="guest-cards-board" data-card-board data-hero-fade>
     <button
       type="button"
       class="guest-card guest-card--add"
@@ -238,16 +240,62 @@ const copy = isEnglish
       </svg>
     </button>
     <div class="guest-card-view-host" data-card-view-host></div>
+    <div class="guest-card-view-controls">
+      <button type="button" data-card-view-prev aria-label={copy.previousCard}>←</button>
+      <span data-card-view-position aria-live="polite"></span>
+      <button type="button" data-card-view-next aria-label={copy.nextCard}>→</button>
+    </div>
   </dialog>
 </section>
 
 <style is:global>
+  [data-hero-cards] {
+    align-self: center;
+    justify-self: end;
+    width: min(100%, 34rem, 75svh);
+    min-width: 0;
+  }
+
   .guest-cards-board {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(0.9rem, 2.4vw, 1.5rem);
-    max-width: 46rem;
-    margin-block-start: 2rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.85rem, 1.9vw, 1.85rem);
+    padding: 0.7rem;
+  }
+
+  .guest-cards-board .guest-card {
+    --lift: 0rem;
+    container-type: inline-size;
+    translate: 0 var(--lift);
+  }
+
+  .guest-cards-board article:first-of-type {
+    --lift: 0.75rem;
+    rotate: -8deg;
+  }
+
+  .guest-cards-board article:nth-of-type(2) {
+    rotate: 6deg;
+  }
+
+  .guest-cards-board article:nth-of-type(3) {
+    --lift: 0.45rem;
+    rotate: -6deg;
+  }
+
+  .guest-cards-board article:nth-of-type(4) {
+    rotate: -4deg;
+  }
+
+  .guest-cards-board article:nth-of-type(n + 5) {
+    display: none;
+  }
+
+  .guest-cards-board .guest-card--add {
+    grid-area: 2 / 3;
+    rotate: -4deg;
+    border-color: #69582f;
+    background: #ffefb5;
   }
 
   .guest-card {
@@ -258,10 +306,9 @@ const copy = isEnglish
     margin: 0;
     overflow: hidden;
     border: 1px solid rgb(28 25 20 / 15%);
-    border-radius: 29%;
-    corner-shape: squircle;
+    border-radius: clamp(0.65rem, 1.5vw, 1.35rem);
     background: #fff9e8;
-    box-shadow: 0 0.3rem 0.8rem rgb(0 0 0 / 9%);
+    box-shadow: 0 0.55rem 1.15rem rgb(3 5 3 / 33%);
     color: #11100e;
     transition:
       translate 190ms ease,
@@ -269,8 +316,8 @@ const copy = isEnglish
   }
 
   @media (hover: hover) {
-    .guest-card:hover {
-      translate: 0 -0.18rem;
+    .guest-cards-board .guest-card:hover {
+      translate: 0 calc(var(--lift) - 0.18rem);
       box-shadow: 0 0.55rem 1rem rgb(0 0 0 / 14%);
     }
   }
@@ -280,7 +327,7 @@ const copy = isEnglish
     grid-template-rows: minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.2rem;
-    padding: 0.65rem 0.8rem;
+    padding: clamp(0.4rem, 1.2vw, 0.9rem);
     cursor: pointer;
     text-align: center;
   }
@@ -304,12 +351,12 @@ const copy = isEnglish
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 4;
     font-family: 'Jacques Francois', serif;
-    font-size: clamp(0.75rem, 1.1vw, 0.94rem);
+    font-size: clamp(0.63rem, 11.8cqi, 0.94rem);
     line-height: 1.25;
     white-space: pre-wrap;
     border-radius: 0.5rem;
     background: rgb(255 249 232 / 68%);
-    padding: 0.2rem 0.32rem;
+    padding: 0.08rem 0.14rem;
     -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
   }
@@ -323,7 +370,7 @@ const copy = isEnglish
     overflow: hidden;
     color: #302e2a;
     font-family: 'Jacques Francois', serif !important;
-    font-size: clamp(0.62rem, 0.85vw, 0.78rem);
+    font-size: clamp(0.55rem, 9cqi, 0.78rem);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -360,6 +407,7 @@ const copy = isEnglish
     border-style: dashed;
     background: #fffdf6;
     font-family: 'Inter', sans-serif;
+    font-size: clamp(0.64rem, 1vw, 0.9rem);
   }
 
   .guest-card--add > span {
@@ -367,7 +415,7 @@ const copy = isEnglish
   }
 
   .guest-card-plus {
-    font-size: 2.25rem;
+    font-size: clamp(1.5rem, 3.2vw, 3.2rem);
     font-weight: 300 !important;
     line-height: 1;
   }
@@ -475,7 +523,7 @@ const copy = isEnglish
   }
 
   .guest-card.guest-card--expanded {
-    width: min(82vw, 22rem);
+    width: min(82vw, 22rem, calc(100svh - 6.5rem));
     padding: 1.25rem;
     cursor: default;
     translate: none;
@@ -491,6 +539,30 @@ const copy = isEnglish
 
   .guest-card.guest-card--expanded .guest-card-signature {
     font-size: clamp(0.78rem, 2.6vw, 1rem);
+  }
+
+  .guest-card-view-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-block-start: 0.6rem;
+    padding: 0.1rem 0.35rem;
+    border: 1px solid rgb(255 249 232 / 30%);
+    border-radius: 1.5rem;
+    background: #171d16;
+    color: #fff9e8;
+    font: 0.73rem 'Inter', sans-serif;
+  }
+
+  .guest-card-view-controls button {
+    min-width: 2.35rem;
+    min-height: 2.2rem;
+    border-radius: 1.5rem;
+    cursor: pointer;
+  }
+
+  .guest-card-view-controls button:hover {
+    background: rgb(255 249 232 / 15%);
   }
 
   .guest-card-dialog-inner {
@@ -858,12 +930,97 @@ const copy = isEnglish
     background: rgb(255 249 232 / 88%);
   }
 
-  @media (max-width: 47.99rem) {
-    .guest-cards-board {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      max-width: 24rem;
+  @media (max-width: 920px) and (orientation: portrait) {
+    [data-hero-cards] {
+      align-self: start;
+      width: min(100%, clamp(14rem, 70vw, 17rem));
     }
 
+    .guest-cards-board {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .guest-cards-board .guest-card--add {
+      grid-area: 2 / 2;
+    }
+
+    .guest-cards-board article:nth-of-type(n + 4) {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 920px) and (orientation: portrait) {
+    [data-hero-cards] {
+      width: min(70%, 31rem);
+    }
+
+    .guest-cards-board {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .guest-cards-board .guest-card--add {
+      grid-area: 2 / 3;
+    }
+
+    .guest-cards-board article:nth-of-type(4) {
+      display: grid;
+    }
+  }
+
+  @media (max-width: 600px) and (max-height: 700px) and (orientation: portrait) {
+    [data-hero-cards] {
+      width: min(100%, 13.8rem);
+    }
+  }
+
+  @media (max-height: 440px) {
+    [data-hero-cards] {
+      align-self: center;
+      width: min(100%, 13rem);
+    }
+
+    .guest-cards-board {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.32rem;
+      padding: 0.2rem;
+    }
+
+    .guest-cards-board .guest-card {
+      --lift: 0rem;
+      rotate: 0deg;
+      padding: 0.22rem;
+    }
+
+    .guest-cards-board .guest-card--add {
+      grid-area: 1 / 2;
+      font-size: 0.57rem;
+    }
+
+    .guest-cards-board .guest-card-plus {
+      font-size: 1.3rem;
+    }
+
+    .guest-cards-board .guest-card-signature {
+      margin-inline-end: 0.12rem;
+      font-size: 0.49rem;
+    }
+
+    .guest-cards-board article {
+      grid-area: 1 / 1;
+      display: none;
+    }
+
+    .guest-cards-board article:nth-of-type(2),
+    .guest-cards-board article:nth-of-type(3) {
+      display: grid;
+    }
+
+    .guest-cards-board:has(.guest-card--visitor) article:nth-of-type(2) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
     .guest-card-dialog {
       width: 96vw;
     }
@@ -925,6 +1082,10 @@ const copy = isEnglish
       const viewDialog = root.querySelector('[data-card-view-dialog]');
       const viewHost = root.querySelector('[data-card-view-host]');
       const viewClose = root.querySelector('[data-card-view-close]');
+      const viewPosition = root.querySelector('[data-card-view-position]');
+      const viewPrevious = root.querySelector('[data-card-view-prev]');
+      const viewNext = root.querySelector('[data-card-view-next]');
+      let viewedCardIndex = 0;
 
       if (
         !board ||
@@ -1233,17 +1394,30 @@ const copy = isEnglish
         if (dialog.open) dialog.close();
       };
 
-      const openCardView = (card) => {
-        if (!viewDialog || !viewHost) return;
-        const expandedCard = card.cloneNode(true);
+      const getViewCards = () => Array.from(board.querySelectorAll('[data-view-card]'));
+
+      const showCardAt = (index) => {
+        if (!viewHost || !viewPosition) return;
+        const cards = getViewCards();
+        viewedCardIndex = (index + cards.length) % cards.length;
+        const expandedCard = cards[viewedCardIndex].cloneNode(true);
         expandedCard.classList.add('guest-card--expanded');
         expandedCard.removeAttribute('data-view-card');
         expandedCard.removeAttribute('role');
         expandedCard.removeAttribute('tabindex');
         expandedCard.removeAttribute('aria-label');
         viewHost.replaceChildren(expandedCard);
+        viewPosition.textContent = `${viewedCardIndex + 1} / ${cards.length}`;
+      };
+
+      const openCardView = (card) => {
+        if (!viewDialog || !viewHost) return;
+        showCardAt(getViewCards().indexOf(card));
         viewDialog.showModal();
       };
+
+      viewPrevious?.addEventListener('click', () => showCardAt(viewedCardIndex - 1));
+      viewNext?.addEventListener('click', () => showCardAt(viewedCardIndex + 1));
 
       addButton.addEventListener('click', () => {
         resetEditor();

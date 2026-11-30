@@ -22,6 +22,12 @@ const t = getDictionary(lang);
 
 <Layout title={t.metaTitle} description={t.metaDescription} lang={lang} bare>
   <a class="skip-content" href="#main-content">Skip to content</a>
+  <!-- Outside the hero stacking context so it stays above the permanent mask.
+       It fades together with the rest of the hero interface. -->
+  <div data-hero-navbar class="fixed inset-x-0 top-0 z-40">
+    <Navbar lang={lang} />
+  </div>
+
   <!-- The hero stays fixed while the sheet covers it. h-lvh: it always covers
        the full physical screen (notch to home indicator) regardless of the
        Safari bar state — zero reflow on collapse and the gradient reaches the
@@ -29,11 +35,14 @@ const t = getDictionary(lang);
   <section class="hero-section fixed inset-0 z-0 h-lvh overflow-hidden">
     <div class="absolute inset-0">
       <picture>
-        <source media="(min-width: 768px)" srcset="/hero-bg.jpeg" />
+        <source
+          media="(min-width: 768px) and (orientation: landscape), (min-width: 921px)"
+          srcset="/hero-bg.jpeg"
+        />
         <img
           src="/hero-bg-mobile.jpeg"
           alt=""
-          class="h-full w-full object-cover object-bottom md:object-center"
+          class="hero-photo h-full w-full object-cover object-bottom md:object-center"
           loading="eager"
           fetchpriority="high"
         />
@@ -48,105 +57,95 @@ const t = getDictionary(lang);
     </div>
 
     <div data-hero-overlay class="relative h-svh">
-      <div class="relative z-10 flex h-full items-end">
-        <div
-          data-hero-content
-          class="w-full min-w-0 px-5 pb-36 md:px-12 md:pb-48 lg:px-16 lg:pb-32"
-        >
-          <div data-hero-summary class="w-full max-w-2xl min-w-0">
-            <GitHubLatestCommit lang={lang} class="hero-latest-commit mb-4 flex w-full" />
+      <div data-hero-content>
+        <div data-hero-summary class="w-full max-w-2xl min-w-0">
+          <GitHubLatestCommit lang={lang} class="hero-latest-commit mb-4 flex w-full" />
 
-            <div class="fade-in">
-              <h1 data-hero-fade class="title text-lg text-white md:text-2xl lg:text-4xl">
-                {t.hero.name}
-              </h1>
-            </div>
-
-            <div class="fade-in-delay-100 mt-3">
-              <p data-hero-fade class="text-lg text-white/80 md:text-xl lg:text-2xl">
-                {t.hero.role}
-              </p>
-            </div>
-
-            <div class="fade-in-delay-200 mt-6">
-              <p data-hero-fade class="max-w-lg text-base break-words text-white/70 md:text-lg">
-                {t.hero.about}
-              </p>
-            </div>
-
-            <nav class="mt-4 flex min-w-0 flex-wrap justify-start gap-2 md:hidden">
-              <a
-                href="https://github.com/emersoftware"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hero-pill flex min-w-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white backdrop-blur-md hover:bg-white/20"
-              >
-                <GitHubIcon class="size-4" />
-                <span>GitHub</span>
-              </a>
-              <a
-                href="https://www.linkedin.com/in/emerson-salazar-rubilar"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hero-pill flex min-w-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white backdrop-blur-md hover:bg-white/20"
-              >
-                <LinkedInIcon class="size-4" />
-                <span>LinkedIn</span>
-              </a>
-              <a
-                href={`mailto:${t.hero.email}`}
-                class="hero-pill flex min-w-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white backdrop-blur-md hover:bg-white/20"
-              >
-                <Mail class="size-4" />
-                <span>email</span>
-              </a>
-            </nav>
-
-            <nav class="mt-8 hidden flex-wrap gap-3 md:flex">
-              <a
-                href="https://github.com/emersoftware"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hero-pill flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-base text-white backdrop-blur-md hover:bg-white/20"
-              >
-                <GitHubIcon class="size-5" />
-                <span>GitHub</span>
-              </a>
-              <a
-                href="https://www.linkedin.com/in/emerson-salazar-rubilar"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="hero-pill flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-base text-white backdrop-blur-md hover:bg-white/20"
-              >
-                <LinkedInIcon class="size-5" />
-                <span>LinkedIn</span>
-              </a>
-              <button
-                id="emailButtonDesktop"
-                class="hero-pill flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-base text-white backdrop-blur-md hover:bg-white/20"
-              >
-                <Mail class="size-5" />
-                <span>{t.hero.email}</span>
-                <Copy id="copyEmailDesktop" class="size-5" />
-                <CopyCheck id="copyEmailCheckDesktop" class="hidden size-5" />
-              </button>
-            </nav>
+          <div class="fade-in">
+            <h1 data-hero-fade class="title text-lg text-white md:text-2xl lg:text-4xl">
+              {t.hero.name}
+            </h1>
           </div>
+
+          <div class="fade-in-delay-100 mt-3">
+            <p data-hero-fade class="text-lg text-white/80 md:text-xl lg:text-2xl">
+              {t.hero.role}
+            </p>
+          </div>
+
+          <div class="fade-in-delay-200 mt-6">
+            <p data-hero-fade class="max-w-lg text-base break-words text-white/70 md:text-lg">
+              {t.hero.about}
+            </p>
+          </div>
+
+          <nav class="mt-4 flex min-w-0 flex-wrap justify-start gap-2 md:hidden">
+            <a
+              href="https://github.com/emersoftware"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hero-pill flex min-w-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white backdrop-blur-md hover:bg-white/20"
+            >
+              <GitHubIcon class="size-4" />
+              <span>GitHub</span>
+            </a>
+            <a
+              href="https://www.linkedin.com/in/emerson-salazar-rubilar"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hero-pill flex min-w-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white backdrop-blur-md hover:bg-white/20"
+            >
+              <LinkedInIcon class="size-4" />
+              <span>LinkedIn</span>
+            </a>
+            <a
+              href={`mailto:${t.hero.email}`}
+              class="hero-pill flex min-w-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white backdrop-blur-md hover:bg-white/20"
+            >
+              <Mail class="size-4" />
+              <span>email</span>
+            </a>
+          </nav>
+
+          <nav class="mt-8 hidden flex-wrap gap-3 md:flex">
+            <a
+              href="https://github.com/emersoftware"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hero-pill flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-base text-white backdrop-blur-md hover:bg-white/20"
+            >
+              <GitHubIcon class="size-5" />
+              <span>GitHub</span>
+            </a>
+            <a
+              href="https://www.linkedin.com/in/emerson-salazar-rubilar"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hero-pill flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-base text-white backdrop-blur-md hover:bg-white/20"
+            >
+              <LinkedInIcon class="size-5" />
+              <span>LinkedIn</span>
+            </a>
+            <button
+              id="emailButtonDesktop"
+              class="hero-pill flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-base text-white backdrop-blur-md hover:bg-white/20"
+            >
+              <Mail class="size-5" />
+              <span>{t.hero.email}</span>
+              <Copy id="copyEmailDesktop" class="size-5" />
+              <CopyCheck id="copyEmailCheckDesktop" class="hidden size-5" />
+            </button>
+          </nav>
         </div>
       </div>
+      <GuestCards lang={lang} />
     </div>
   </section>
-
-  <!-- Outside the hero stacking context so it stays above the permanent mask.
-       It fades together with the rest of the hero interface. -->
-  <div data-hero-navbar class="fixed inset-x-0 top-0 z-40">
-    <Navbar lang={lang} />
-  </div>
 
   <!-- Spacer: the first viewport of scroll is the sheet's approach. lvh (constant):
        with the Safari toolbar expanded the sheet rests below the viewport and its
        edge never peeks above the bottom bar. -->
-  <div data-hero-spacer class="pointer-events-none h-lvh" aria-hidden="true"></div>
+  <div id="guestbook" data-hero-spacer class="pointer-events-none h-lvh" aria-hidden="true"></div>
 
   <!-- The sheet lives in the document flow: scrolling is 100% native, no
        JavaScript translates the content during scroll. -->
@@ -178,8 +177,6 @@ const t = getDictionary(lang);
         >
           <Contact lang={lang} />
         </section>
-
-        <GuestCards lang={lang} />
       </main>
 
       <Footer lang={lang} currentPath={Astro.url.pathname} />
@@ -196,11 +193,14 @@ const t = getDictionary(lang);
   >
     <div class="hero-peek-inner absolute inset-x-0 top-0 h-lvh w-full">
       <picture>
-        <source media="(min-width: 768px)" srcset="/hero-bg.jpeg" />
+        <source
+          media="(min-width: 768px) and (orientation: landscape), (min-width: 921px)"
+          srcset="/hero-bg.jpeg"
+        />
         <img
           src="/hero-bg-mobile.jpeg"
           alt=""
-          class="h-full w-full object-cover object-bottom md:object-center"
+          class="hero-photo h-full w-full object-cover object-bottom md:object-center"
           loading="eager"
           decoding="async"
         />
@@ -230,7 +230,6 @@ const t = getDictionary(lang);
 
   /* Native anchors must land below the top band + sticky nav. */
   [data-section],
-  :global(#guestbook),
   #main-content {
     scroll-margin-top: calc(
       env(safe-area-inset-top, 0px) + var(--sheet-top) + 3.5rem + var(--section-anchor-gap)
