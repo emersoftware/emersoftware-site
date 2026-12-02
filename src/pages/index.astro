@@ -62,19 +62,19 @@ const t = getDictionary(lang);
         <div data-hero-summary class="w-full max-w-2xl min-w-0">
           <GitHubLatestCommit lang={lang} class="hero-latest-commit mb-4 flex w-full" />
 
-          <div>
+          <div class="fade-in">
             <h1 data-hero-fade class="title text-lg text-white md:text-2xl lg:text-4xl">
               {t.hero.name}
             </h1>
           </div>
 
-          <div class="mt-3">
+          <div class="fade-in-delay-100 mt-3">
             <p data-hero-fade class="text-lg text-white/80 md:text-xl lg:text-2xl">
               {t.hero.role}
             </p>
           </div>
 
-          <div class="mt-6">
+          <div class="fade-in-delay-200 mt-6">
             <p data-hero-fade class="max-w-lg text-base break-words text-white/70 md:text-lg">
               {t.hero.about}
             </p>

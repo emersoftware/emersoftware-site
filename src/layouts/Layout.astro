@@ -384,29 +384,6 @@ const websiteLd = {
         opacity: var(--hero-visibility);
       }
 
-      @media (prefers-reduced-motion: no-preference) {
-        [data-hero-content] [data-hero-fade],
-        [data-hero-content] .hero-pill {
-          animation: hero-intro-in 440ms cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
-        }
-
-        [data-hero-content] .hero-pill:focus-visible {
-          opacity: var(--hero-visibility, 1) !important;
-        }
-
-        @keyframes hero-intro-in {
-          from {
-            opacity: 0;
-            translate: 0 0.45rem;
-          }
-
-          to {
-            opacity: var(--hero-visibility, 1);
-            translate: 0 0;
-          }
-        }
-      }
-
       [data-hero-overlay] .hero-pill > span {
         font-family: 'Inter', sans-serif !important;
       }

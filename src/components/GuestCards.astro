@@ -106,7 +106,6 @@ const copy = isEnglish
       type="button"
       class="guest-card guest-card--add"
       data-add-card
-      data-card-enter
       aria-haspopup="dialog"
     >
       <span class="guest-card-plus" aria-hidden="true">+</span>
@@ -115,7 +114,6 @@ const copy = isEnglish
 
     <article
       class="guest-card guest-card--starter"
-      data-card-enter
       data-view-card
       role="button"
       tabindex="0"
@@ -127,7 +125,6 @@ const copy = isEnglish
 
     <article
       class="guest-card guest-card--starter"
-      data-card-enter
       data-view-card
       role="button"
       tabindex="0"
@@ -297,44 +294,6 @@ const copy = isEnglish
   .guest-cards-board .guest-card--add {
     grid-area: 2 / 3;
     rotate: -4deg;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .guest-cards-board [data-card-enter] {
-      animation: guest-note-in 460ms cubic-bezier(0.22, 0.8, 0.3, 1) var(--note-delay, 65ms) backwards;
-    }
-
-    .guest-cards-board [data-card-enter]:focus-within {
-      opacity: 1 !important;
-    }
-
-    .guest-cards-board article:nth-of-type(2) {
-      --note-delay: 105ms;
-    }
-
-    .guest-cards-board .guest-card--visitor {
-      --note-delay: 0ms;
-    }
-
-    .guest-cards-board article:nth-of-type(4) {
-      --note-delay: 40ms;
-    }
-
-    .guest-cards-board .guest-card--add {
-      --note-delay: 145ms;
-    }
-
-    @keyframes guest-note-in {
-      from {
-        opacity: 0;
-        transform: translateY(-1.15rem) rotate(-5deg);
-      }
-
-      to {
-        opacity: 1;
-        transform: none;
-      }
-    }
   }
 
   .guest-card {
@@ -967,46 +926,17 @@ const copy = isEnglish
     background: rgb(255 249 232 / 88%);
   }
 
-  @media (min-width: 1024px) and (min-height: 600px) {
-    .guest-cards-board {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      column-gap: clamp(0.65rem, 1.1vw, 1.2rem);
-      row-gap: clamp(1.45rem, 2.9svh, 1.85rem);
-    }
-
-    .guest-cards-board article {
-      grid-column: span 2;
-    }
-
-    .guest-cards-board article:first-of-type {
-      --lift: 0rem;
-    }
-
-    .guest-cards-board article:nth-of-type(2) {
-      --lift: 0.65rem;
-    }
-
-    .guest-cards-board article:nth-of-type(3) {
-      --lift: 1rem;
-      rotate: 7deg;
-    }
-
-    .guest-cards-board article:nth-of-type(4) {
-      grid-area: 2 / 2 / auto / span 2;
-    }
-
-    .guest-cards-board .guest-card--add {
-      grid-area: 2 / 5 / auto / span 2;
-      --lift: 0.55rem;
-    }
-  }
-
   @media (min-width: 1440px) and (min-height: 600px) {
     [data-hero-cards] {
       align-self: start;
       justify-self: start;
       width: min(100%, 30.5rem, 53svh);
-      margin-block-start: clamp(2rem, 9svh, 8rem);
+      margin-block-start: clamp(2rem, 10svh, 8rem);
+    }
+
+    .guest-cards-board {
+      column-gap: clamp(0.6rem, 1.1vw, 1.2rem);
+      row-gap: 1.65rem;
     }
 
     .guest-cards-board article {
@@ -1205,12 +1135,11 @@ const copy = isEnglish
         }, 3500);
       };
 
-      const createCard = (card, animateEntry) => {
+      const createCard = (card) => {
         const article = document.createElement('article');
         article.className = 'guest-card guest-card--visitor';
         article.dataset.cardId = card.id;
         article.dataset.viewCard = '';
-        article.toggleAttribute('data-card-enter', animateEntry);
         article.tabIndex = 0;
         article.setAttribute('role', 'button');
         article.setAttribute('aria-label', `${copy.viewCard} ${card.signature}`);
@@ -1254,10 +1183,10 @@ const copy = isEnglish
         return article;
       };
 
-      const renderVisitorCards = (animateEntry = false) => {
+      const renderVisitorCards = () => {
         board.querySelectorAll('.guest-card--visitor').forEach((card) => card.remove());
         visitorCards.slice(0, maxVisitorCards).forEach((card) => {
-          board.append(createCard(card, animateEntry));
+          board.append(createCard(card));
         });
       };
 
@@ -1278,7 +1207,7 @@ const copy = isEnglish
           }
           const data = await response.json();
           visitorCards = Array.isArray(data.cards) ? data.cards : [];
-          renderVisitorCards(true);
+          renderVisitorCards();
         } catch (error) {
           console.warn({
             event: 'guest_cards_load_failed',
