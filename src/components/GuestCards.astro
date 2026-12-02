@@ -269,33 +269,6 @@ const copy = isEnglish
     translate: 0 var(--lift);
   }
 
-  .guest-cards-board article:first-of-type {
-    --lift: 0.75rem;
-    rotate: -8deg;
-  }
-
-  .guest-cards-board article:nth-of-type(2) {
-    rotate: 6deg;
-  }
-
-  .guest-cards-board article:nth-of-type(3) {
-    --lift: 0.45rem;
-    rotate: -6deg;
-  }
-
-  .guest-cards-board article:nth-of-type(4) {
-    rotate: -4deg;
-  }
-
-  .guest-cards-board article:nth-of-type(n + 5) {
-    display: none;
-  }
-
-  .guest-cards-board .guest-card--add {
-    grid-area: 2 / 3;
-    rotate: -4deg;
-  }
-
   .guest-card {
     position: relative;
     display: grid;
@@ -926,32 +899,109 @@ const copy = isEnglish
     background: rgb(255 249 232 / 88%);
   }
 
-  @media (min-width: 1440px) and (min-height: 600px) {
-    [data-hero-cards] {
-      align-self: start;
-      justify-self: start;
-      width: min(100%, 30.5rem, 53svh);
-      margin-block-start: clamp(2rem, 10svh, 8rem);
-    }
-
+  @media (min-width: 921px) and (min-height: 441px), (min-width: 700px) and (min-height: 441px) and (orientation: landscape) {
     .guest-cards-board {
-      column-gap: clamp(0.6rem, 1.1vw, 1.2rem);
-      row-gap: 1.65rem;
+      position: absolute;
+      inset: 0;
+      display: block;
+      padding: 0;
+      pointer-events: none;
     }
 
-    .guest-cards-board article {
-      padding: clamp(0.4rem, 1.4svh, 0.9rem);
+    .guest-cards-board > .guest-card {
+      position: absolute;
+      width: min(clamp(85px, 9.5vw, 148px), 17svh);
+      pointer-events: auto;
+    }
+
+    .guest-cards-board article:nth-of-type(1) {
+      left: 53%;
+      top: 18%;
+      rotate: -8deg;
+      --note-delay: 0ms;
+    }
+
+    .guest-cards-board article:nth-of-type(2) {
+      left: 69%;
+      top: 11%;
+      rotate: 6deg;
+      --note-delay: 40ms;
+    }
+
+    .guest-cards-board article:nth-of-type(3) {
+      left: 83%;
+      top: 22%;
+      rotate: 11deg;
+      --note-delay: 80ms;
+    }
+
+    .guest-cards-board article:nth-of-type(4) {
+      left: 59%;
+      top: 42%;
+      rotate: 4deg;
+      --note-delay: 120ms;
+    }
+
+    .guest-cards-board article:nth-of-type(5) {
+      left: 73%;
+      top: 37%;
+      rotate: -7deg;
+      --note-delay: 160ms;
+    }
+
+    .guest-cards-board article:nth-of-type(6) {
+      left: 87%;
+      top: 49%;
+      rotate: 8deg;
+      --note-delay: 200ms;
+    }
+
+    .guest-cards-board article:nth-of-type(7) {
+      left: 65%;
+      top: 65%;
+      rotate: -3deg;
+      --note-delay: 240ms;
+    }
+
+    .guest-cards-board .guest-card--add {
+      right: max(1.125rem, 1.5vw);
+      bottom: 6%;
+      rotate: -10deg;
+      --note-delay: 280ms;
+    }
+
+    @media (max-width: 1100px), (max-height: 600px) {
+      .guest-cards-board article {
+        padding: 0.3rem;
+      }
+    }
+
+    @media (max-height: 500px) {
+      .guest-cards-board article {
+        padding: 0.1875rem;
+      }
+
+      .guest-cards-board .guest-card--starter p {
+        padding: 0;
+        line-height: 1.15;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .guest-cards-board > .guest-card {
+        animation: wall-note-in 330ms cubic-bezier(0.22, 0.68, 0.2, 1) var(--note-delay) backwards;
+      }
     }
   }
 
-  @media (min-width: 700px) and (max-width: 920px) and (min-height: 441px) and (orientation: landscape) {
-    .guest-cards-board {
-      gap: 0.6rem;
-      padding: 0.45rem;
+  @keyframes wall-note-in {
+    from {
+      opacity: 0;
+      transform: translateY(-14px);
     }
-
-    .guest-cards-board article {
-      padding: 0.36rem;
+    to {
+      opacity: 1;
+      transform: none;
     }
   }
 
