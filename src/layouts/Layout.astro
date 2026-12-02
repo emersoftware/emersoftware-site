@@ -350,9 +350,9 @@ const websiteLd = {
 
         [data-hero-overlay] {
           grid-template-columns: minmax(0, 1fr);
-          grid-template-rows: auto auto;
-          align-content: space-between;
-          padding-top: calc(env(safe-area-inset-top, 0px) + clamp(4.4rem, 11svh, 7.5rem));
+          grid-template-rows: minmax(0, 1fr) auto;
+          gap: 0.75rem;
+          padding-top: calc(env(safe-area-inset-top, 0px) + clamp(3.625rem, 9svh, 6.625rem));
         }
 
         [data-hero-cards] {
@@ -388,7 +388,7 @@ const websiteLd = {
         font-family: 'Inter', sans-serif !important;
       }
 
-      @media (max-height: 440px), (max-width: 600px) and (max-height: 535px) and (orientation: portrait) {
+      @media (max-height: 440px), (max-width: 699px) and (orientation: landscape) {
         [data-hero-shade] {
           display: block;
           height: 100%;
