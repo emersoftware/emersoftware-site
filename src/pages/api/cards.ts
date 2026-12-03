@@ -14,7 +14,7 @@ const MAX_POINTS = 2_500;
 const MAX_DRAWING_BYTES = 64_000;
 const MAX_REQUEST_BYTES = 80_000;
 const MAX_CARDS_PER_HOUR = 3;
-const MAX_VISIBLE_CARDS = 5;
+const GUESTBOOK_SAMPLE_SIZE = 16;
 const LOCAL_TURNSTILE_SECRET = '1x0000000000000000000000000000000AA';
 
 type Point = [number, number];
@@ -326,7 +326,7 @@ export const GET: APIRoute = async ({ request }) => {
          ORDER BY RANDOM()
          LIMIT ?`
       )
-      .bind(MAX_VISIBLE_CARDS)
+      .bind(GUESTBOOK_SAMPLE_SIZE)
       .all<CardRow>();
 
     stage = 'serialize_response';

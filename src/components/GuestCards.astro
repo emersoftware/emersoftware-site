@@ -23,8 +23,7 @@ const copy = isEnglish
       heading: 'Guestbook',
       viewCard: 'View card by',
       viewDialogLabel: 'Expanded visitor card',
-      previousCard: 'Previous card',
-      nextCard: 'Next card',
+      turnCard: 'Tap or throw the card to see the next one. Use the arrow keys to browse.',
       starter: 'leave an idea, a hello, or a tiny doodle',
       starterSignature: 'emerson',
       add: 'Add',
@@ -59,8 +58,7 @@ const copy = isEnglish
       heading: 'Libro de visitas',
       viewCard: 'Ver tarjeta de',
       viewDialogLabel: 'Tarjeta de visitante ampliada',
-      previousCard: 'Tarjeta anterior',
-      nextCard: 'Tarjeta siguiente',
+      turnCard: 'Toca o lanza la tarjeta para ver la siguiente. Usa las flechas del teclado para recorrerlas.',
       starter: 'dejame una idea, un saludo o un dibujito',
       starterSignature: 'emerson',
       add: 'Añadir',
@@ -240,11 +238,7 @@ const copy = isEnglish
       </svg>
     </button>
     <div class="guest-card-view-host" data-card-view-host></div>
-    <div class="guest-card-view-controls">
-      <button type="button" data-card-view-prev aria-label={copy.previousCard}>←</button>
-      <span data-card-view-position aria-live="polite"></span>
-      <button type="button" data-card-view-next aria-label={copy.nextCard}>→</button>
-    </div>
+    <span class="sr-only" data-card-view-position aria-live="polite" aria-atomic="true"></span>
   </dialog>
 </section>
 
@@ -494,7 +488,6 @@ const copy = isEnglish
   .guest-card.guest-card--expanded {
     width: min(82vw, 22rem, calc(100svh - 6.5rem));
     padding: 1.25rem;
-    cursor: default;
     translate: none;
     box-shadow: 0 2rem 6rem rgb(0 0 0 / 42%);
   }
@@ -510,28 +503,39 @@ const copy = isEnglish
     font-size: clamp(0.78rem, 2.6vw, 1rem);
   }
 
-  .guest-card-view-controls {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    margin-block-start: 0.6rem;
-    padding: 0.1rem 0.35rem;
-    border: 1px solid rgb(255 249 232 / 30%);
-    border-radius: 1.5rem;
-    background: #171d16;
-    color: #fff9e8;
-    font: 0.73rem 'Inter', sans-serif;
+  [data-view-card],
+  .guest-card.guest-card--expanded {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
-  .guest-card-view-controls button {
-    min-width: 2.35rem;
-    min-height: 2.2rem;
-    border-radius: 1.5rem;
-    cursor: pointer;
+  .guest-card[data-in-hand] {
+    cursor: grabbing;
+    z-index: 5;
+    transition: none;
   }
 
-  .guest-card-view-controls button:hover {
-    background: rgb(255 249 232 / 15%);
+  .guest-cards-board > .guest-card[data-handled] {
+    animation: none;
+  }
+
+  .guest-cards-board > .guest-card[data-dealt],
+  .guest-card--expanded[data-dealt] {
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .guest-cards-board > .guest-card[data-dealt]:not([data-handled]),
+    .guest-card--expanded[data-dealt] {
+      animation: card-dealt 160ms ease-out;
+    }
+  }
+
+  @keyframes card-dealt {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: none; }
   }
 
   .guest-card-dialog-inner {
@@ -1191,10 +1195,7 @@ const copy = isEnglish
       const viewHost = root.querySelector('[data-card-view-host]');
       const viewClose = root.querySelector('[data-card-view-close]');
       const viewPosition = root.querySelector('[data-card-view-position]');
-      const viewPrevious = root.querySelector('[data-card-view-prev]');
-      const viewNext = root.querySelector('[data-card-view-next]');
-      let viewedCardIndex = 0;
-
+      let viewedCardId;
       if (
         !board ||
         !addButton ||
@@ -1218,7 +1219,12 @@ const copy = isEnglish
       let visitorCards = [];
       let toastTimer = 0;
 
-      const maxVisitorCards = 5;
+      const boardVisitorSlots = 5;
+      const starters = Array.from(board.querySelectorAll('[data-view-card]'), (card, index) => {
+        card.dataset.cardId = 'starter-' + index;
+        return card.cloneNode(true);
+      });
+      let deck = starters;
       const maxDrawingStrokes = 32;
       const maxDrawingPoints = 2500;
       const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -1282,10 +1288,14 @@ const copy = isEnglish
       };
 
       const renderVisitorCards = () => {
-        board.querySelectorAll('.guest-card--visitor').forEach((card) => card.remove());
-        visitorCards.slice(0, maxVisitorCards).forEach((card) => {
-          board.append(createCard(card));
-        });
+        deck = [...starters, ...visitorCards.map(createCard)];
+        // Keep the two original slots stable, including throws made before the list loaded.
+        const slots = Array.from(board.querySelectorAll('[data-view-card]'));
+        slots.slice(starters.length).forEach(card => card.remove());
+        const occupied = new Set(slots.slice(0, starters.length).map(card => card.dataset.cardId));
+        for (const card of deck.filter(card => !occupied.has(card.dataset.cardId)).slice(0, boardVisitorSlots)) {
+          board.append(card.cloneNode(true));
+        }
       };
 
       const loadCards = async () => {
@@ -1502,30 +1512,70 @@ const copy = isEnglish
         if (dialog.open) dialog.close();
       };
 
-      const getViewCards = () => Array.from(board.querySelectorAll('[data-view-card]'));
+      const indexOfNote = (id) => deck.findIndex(note => note.dataset.cardId === id);
 
-      const showCardAt = (index) => {
+      const showCardAt = (index, dealt = false) => {
         if (!viewHost || !viewPosition) return;
-        const cards = getViewCards();
-        viewedCardIndex = (index + cards.length) % cards.length;
-        const expandedCard = cards[viewedCardIndex].cloneNode(true);
-        expandedCard.classList.add('guest-card--expanded');
-        expandedCard.removeAttribute('data-view-card');
-        expandedCard.removeAttribute('role');
-        expandedCard.removeAttribute('tabindex');
-        expandedCard.removeAttribute('aria-label');
-        viewHost.replaceChildren(expandedCard);
-        viewPosition.textContent = `${viewedCardIndex + 1} / ${cards.length}`;
+        const note = deck[(index + deck.length) % deck.length];
+        const expanded = note.cloneNode(true);
+        viewedCardId = note.dataset.cardId;
+        expanded.classList.add('guest-card--expanded');
+        expanded.removeAttribute('data-view-card');
+        const description = [note.querySelector('p')?.textContent, note.querySelector('.guest-card-signature')?.textContent].filter(Boolean).join(' ');
+        expanded.setAttribute('aria-label', description);
+        expanded.setAttribute('aria-description', copy.turnCard);
+        if (dealt) expanded.dataset.dealt = '';
+        const restoreFocus = viewHost.contains(document.activeElement);
+        viewHost.replaceChildren(expanded);
+        viewPosition.textContent = description;
+        if (restoreFocus) expanded.focus({ preventScroll: true });
       };
 
       const openCardView = (card) => {
         if (!viewDialog || !viewHost) return;
-        showCardAt(getViewCards().indexOf(card));
+        showCardAt(indexOfNote(card.dataset.cardId));
         viewDialog.showModal();
+        viewHost.firstElementChild.focus({ preventScroll: true });
       };
 
-      viewPrevious?.addEventListener('click', () => showCardAt(viewedCardIndex - 1));
-      viewNext?.addEventListener('click', () => showCardAt(viewedCardIndex + 1));
+      const advanceView = (step) => showCardAt(indexOfNote(viewedCardId) + step, true);
+
+      const replaceThrownNote = (card) => {
+        const slots = Array.from(board.querySelectorAll('[data-view-card]'));
+        const visible = new Set(slots.filter(slot => slot.getClientRects().length).map(slot => slot.dataset.cardId));
+        const start = indexOfNote(card.dataset.cardId);
+        let next = deck[(start + 1) % deck.length];
+        for (let offset = 1; offset < deck.length; offset++) {
+          const candidate = deck[(start + offset) % deck.length];
+          if (!visible.has(candidate.dataset.cardId)) {
+            next = candidate;
+            break;
+          }
+        }
+        // Swap if the chosen note already occupies another slot at this viewport.
+        const other = slots.find(slot => slot !== card && slot.dataset.cardId === next.dataset.cardId);
+        if (other) other.replaceWith(deck[start].cloneNode(true));
+        const replacement = next.cloneNode(true);
+        replacement.dataset.dealt = '';
+        const restoreFocus = card.contains(document.activeElement);
+        card.replaceWith(replacement);
+        if (restoreFocus) replacement.focus({ preventScroll: true });
+      };
+
+      board.addEventListener('guest-card-throw', event => replaceThrownNote(event.target));
+      viewHost?.addEventListener('guest-card-throw', () => advanceView(1));
+      viewHost?.addEventListener('click', event => {
+        if (!event.target.closest('a') && event.target.closest('.guest-card--expanded')) advanceView(1);
+      });
+      viewDialog?.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          advanceView(event.key === 'ArrowLeft' ? -1 : 1);
+        } else if (event.target.matches('.guest-card--expanded') && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault();
+          advanceView(1);
+        }
+      });
 
       addButton.addEventListener('click', () => {
         resetEditor();
@@ -1771,4 +1821,11 @@ const copy = isEnglish
       loadCards();
     }
   })();
+</script>
+
+<script>
+  import { enableCardThrows } from '../scripts/card-throw';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-guest-cards]')) {
+    enableCardThrows(root);
+  }
 </script>
