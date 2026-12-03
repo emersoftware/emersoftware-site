@@ -275,14 +275,15 @@ const copy = isEnglish
     background: #fff9e8;
     box-shadow: 0 0.55rem 1.15rem rgb(3 5 3 / 33%);
     color: #11100e;
-    transition:
-      translate 190ms ease,
-      box-shadow 190ms ease;
+    transition: box-shadow 190ms ease;
   }
 
   @media (hover: hover) {
+    .guest-cards-board .guest-card--add:hover {
+      translate: 0 -0.18rem;
+    }
+
     .guest-cards-board .guest-card:hover {
-      translate: 0 calc(var(--lift) - 0.18rem);
       box-shadow: 0 0.55rem 1rem rgb(0 0 0 / 14%);
     }
   }
@@ -366,6 +367,7 @@ const copy = isEnglish
   }
 
   .guest-card--add {
+    transition: translate 190ms ease, box-shadow 190ms ease;
     place-content: center;
     gap: 0.1rem;
     cursor: pointer;
@@ -517,7 +519,8 @@ const copy = isEnglish
     transition: none;
   }
 
-  .guest-cards-board > .guest-card[data-handled] {
+  .guest-cards-board > .guest-card[data-handled],
+  .guest-card--expanded[data-handled] {
     animation: none;
   }
 
@@ -528,7 +531,7 @@ const copy = isEnglish
 
   @media (prefers-reduced-motion: no-preference) {
     .guest-cards-board > .guest-card[data-dealt]:not([data-handled]),
-    .guest-card--expanded[data-dealt] {
+    .guest-card--expanded[data-dealt]:not([data-handled]) {
       animation: card-dealt 160ms ease-out;
     }
   }
