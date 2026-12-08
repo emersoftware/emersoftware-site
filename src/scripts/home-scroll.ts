@@ -1,11 +1,30 @@
 // El scroll de la hoja es 100% nativo: este script NO traslada contenido.
-// Solo maneja dos cosas acotadas:
+// Solo maneja tres cosas acotadas:
 //   1. el desvanecimiento del hero (una custom property de opacidad),
-//   2. la sección activa del nav (IntersectionObserver, sin trabajo por frame).
+//   2. la sección activa del nav (IntersectionObserver, sin trabajo por frame),
+//   3. congelar en px las unidades de viewport del hero (--stable-svh/--stable-lvh).
 // La máscara superior es permanente: ningún estado visual del papel depende
 // de que JavaScript alcance al scroll asíncrono del navegador.
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+const STABLE_VIEWPORT_UNITS = ['--stable-svh', '--stable-lvh'] as const;
+
+// Fija --stable-svh y --stable-lvh (definidas en tailwind.css) al valor en px
+// que tienen sus unidades nativas ahora. Quitar el valor congelado anterior
+// deja que la sonda lea el nativo, incluido el fallback a vh de tailwind.css.
+const freezeViewportUnits = (root: HTMLElement) => {
+  STABLE_VIEWPORT_UNITS.forEach((name) => root.style.removeProperty(name));
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;width:0;visibility:hidden;pointer-events:none';
+  document.body.append(probe);
+  const unitPx = STABLE_VIEWPORT_UNITS.map((name) => {
+    probe.style.height = `calc(100 * var(${name}))`;
+    return probe.getBoundingClientRect().height / 100;
+  });
+  probe.remove();
+  STABLE_VIEWPORT_UNITS.forEach((name, i) => root.style.setProperty(name, `${unitPx[i]}px`));
+};
 
 const overlay = document.querySelector<HTMLElement>('[data-hero-overlay]');
 const heroNavbar = document.querySelector<HTMLElement>('[data-hero-navbar]');
@@ -63,6 +82,7 @@ if (overlay && sheet) {
   };
 
   const measure = () => {
+    freezeViewportUnits(root);
     fadeDistance = Math.max(1, root.clientHeight * 0.3);
     update();
   };
@@ -87,10 +107,11 @@ if (overlay && sheet) {
   if (sections[0]?.dataset.section) setActive(sections[0].dataset.section);
 
   window.addEventListener('scroll', requestUpdate, { passive: true });
-  // Safari dispara resize mientras expande/colapsa sus barras. La geometría de
-  // la hoja usa lvh y no cambia en esos eventos de sólo altura; medir ahí puede
-  // forzar un frame tardío justo al terminar el gesto. Re-medimos únicamente
-  // cuando cambia el ancho (breakpoint u orientación).
+  // Safari e Instagram disparan resize mientras expanden/colapsan sus barras.
+  // Ignoramos esos cambios de sólo altura: en Instagram re-medir ahí cambiaría
+  // el alto del hero y del espaciador en pleno gesto, que es justo el salto que
+  // las unidades congeladas evitan. Re-medimos únicamente cuando cambia el
+  // ancho (breakpoint u orientación).
   window.addEventListener(
     'resize',
     () => {

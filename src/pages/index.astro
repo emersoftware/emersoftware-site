@@ -29,11 +29,12 @@ const t = getDictionary(lang);
     <Navbar lang={lang} />
   </div>
 
-  <!-- El hero permanece fijo mientras la hoja lo cubre. h-lvh: cubre siempre la
+  <!-- El hero permanece fijo mientras la hoja lo cubre. h-stable-lvh: cubre la
        pantalla física completa (notch a home indicator) sin importar el estado
-       de las barras de Safari — cero reflow al colapsarlas y el gradiente llega
-       al borde real. El contenido se ancla a h-svh para no quedar tras la barra. -->
-  <section class="hero-section fixed inset-0 z-0 h-lvh overflow-hidden">
+       de las barras de Safari, y no cambia de alto cuando la barra de Instagram
+       se oculta (ver tailwind.css). El contenido se ancla a h-stable-svh para no
+       quedar tras la barra. -->
+  <section class="hero-section fixed inset-0 z-0 h-stable-lvh overflow-hidden">
     <div class="absolute inset-0">
       <picture>
         <source
@@ -57,7 +58,7 @@ const t = getDictionary(lang);
     >
     </div>
 
-    <div data-hero-overlay class="relative h-svh">
+    <div data-hero-overlay class="relative h-stable-svh">
       <div data-hero-content>
         <div data-hero-summary class="w-full max-w-2xl min-w-0">
           <GitHubLatestCommit lang={lang} class="hero-latest-commit mb-4 flex w-full" />
@@ -144,9 +145,9 @@ const t = getDictionary(lang);
   </section>
 
   <!-- Espaciador: la primera pantalla de scroll es la aproximación de la hoja.
-       lvh (constante): con la barra de Safari expandida la hoja reposa bajo el
+       h-stable-lvh (constante): con la barra de Safari expandida la hoja reposa bajo el
        viewport y su filo nunca asoma sobre la barra inferior. -->
-  <div id="guestbook" data-hero-spacer class="pointer-events-none h-lvh" aria-hidden="true"></div>
+  <div id="guestbook" data-hero-spacer class="pointer-events-none h-stable-lvh" aria-hidden="true"></div>
 
   <!-- La hoja vive en el flujo del documento: el desplazamiento es 100% nativo,
        ningún JavaScript traslada el contenido durante el scroll. -->
@@ -184,7 +185,7 @@ const t = getDictionary(lang);
     class="pointer-events-none fixed inset-x-0 top-0 z-30 overflow-hidden bg-black"
     aria-hidden="true"
   >
-    <div class="hero-peek-inner absolute inset-x-0 top-0 h-lvh w-full">
+    <div class="hero-peek-inner absolute inset-x-0 top-0 h-stable-lvh w-full">
       <picture>
         <source
           media="(min-width: 768px) and (orientation: landscape), (min-width: 921px)"
@@ -233,16 +234,6 @@ const t = getDictionary(lang);
      minimizado el documento pinta detrás del notch y hay que taparlo. */
   [data-hero-peek] {
     height: calc(env(safe-area-inset-top, 0px) + var(--sheet-top));
-  }
-
-  @supports not (height: 100lvh) {
-    [data-hero-spacer] {
-      height: 100vh;
-    }
-
-    .hero-peek-inner {
-      height: 100vh;
-    }
   }
 </style>
 

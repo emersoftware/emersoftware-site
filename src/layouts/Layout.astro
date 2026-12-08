@@ -313,7 +313,7 @@ const websiteLd = {
         align-items: end;
         gap: clamp(1.25rem, 4vw, 4rem);
         padding: calc(env(safe-area-inset-top, 0px) + 4.75rem)
-          clamp(1.25rem, 5vw, 4.75rem) max(2rem, 7svh, env(safe-area-inset-bottom, 0px));
+          clamp(1.25rem, 5vw, 4.75rem) max(2rem, calc(7 * var(--stable-svh)), env(safe-area-inset-bottom, 0px));
       }
 
       [data-hero-content] {
@@ -329,7 +329,7 @@ const websiteLd = {
         [data-hero-content] {
           position: absolute;
           left: clamp(2rem, 4vw, 4rem);
-          bottom: min(13svh, 8rem);
+          bottom: min(calc(13 * var(--stable-svh)), 8rem);
           width: min(44%, 42rem);
         }
 
@@ -353,7 +353,7 @@ const websiteLd = {
           grid-template-columns: minmax(0, 1fr);
           grid-template-rows: minmax(0, 1fr) auto;
           gap: 0.75rem;
-          padding-top: calc(env(safe-area-inset-top, 0px) + clamp(3.625rem, 9svh, 6.625rem));
+          padding-top: calc(env(safe-area-inset-top, 0px) + clamp(3.625rem, calc(9 * var(--stable-svh)), 6.625rem));
         }
 
         [data-hero-cards] {
@@ -463,17 +463,6 @@ const websiteLd = {
 
         [data-hero-summary] nav .hero-pill > svg {
           display: none;
-        }
-      }
-
-      /* Fallback for browsers that don't support lvh/svh units */
-      @supports not (height: 100lvh) {
-        .hero-section {
-          height: 100vh;
-        }
-
-        [data-hero-overlay] {
-          height: 100%;
         }
       }
 

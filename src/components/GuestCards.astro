@@ -246,7 +246,7 @@ const copy = isEnglish
   [data-hero-cards] {
     align-self: center;
     justify-self: end;
-    width: min(100%, 34rem, 75svh);
+    width: min(100%, 34rem, calc(75 * var(--stable-svh)));
     min-width: 0;
   }
 
@@ -917,7 +917,7 @@ const copy = isEnglish
 
     .guest-cards-board > .guest-card {
       position: absolute;
-      width: min(clamp(85px, 9.5vw, 148px), 17svh);
+      width: min(clamp(85px, 9.5vw, 148px), calc(17 * var(--stable-svh)));
       pointer-events: auto;
     }
 
@@ -1018,7 +1018,7 @@ const copy = isEnglish
       justify-self: start;
       width: max-content;
       max-width: 100%;
-      margin-block-end: clamp(0.94rem, 3svh, 3.125rem);
+      margin-block-end: clamp(0.94rem, calc(3 * var(--stable-svh)), 3.125rem);
     }
 
     .guest-cards-board {
@@ -1028,7 +1028,7 @@ const copy = isEnglish
     }
 
     .guest-cards-board .guest-card {
-      width: min(30vw, 19svh, 9.25rem);
+      width: min(30vw, calc(19 * var(--stable-svh)), 9.25rem);
       transform-origin: center bottom;
     }
 
