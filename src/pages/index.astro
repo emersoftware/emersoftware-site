@@ -32,115 +32,118 @@ const t = getDictionary(lang);
   <!-- El hero permanece fijo mientras la hoja lo cubre. h-stable-lvh: cubre la
        pantalla física completa (notch a home indicator) sin importar el estado
        de las barras de Safari, y no cambia de alto cuando la barra de Instagram
-       se oculta (ver tailwind.css). El contenido se ancla a h-stable-svh para no
-       quedar tras la barra. -->
+       se oculta (ver tailwind.css). El marco mide h-stable-svh para que el
+       contenido no quede tras la barra, y es el contenedor "hero" contra el que
+       se evalúan los cortes por alto (ver Layout.astro). -->
   <section class="hero-section fixed inset-0 z-0 h-stable-lvh overflow-hidden">
-    <div class="absolute inset-0">
-      <picture>
-        <source
-          media="(min-width: 768px) and (orientation: landscape), (min-width: 921px)"
-          srcset="/hero-bg.jpeg"
-        />
-        <img
-          src="/hero-bg-mobile.jpeg"
-          alt=""
-          class="hero-photo h-full w-full object-cover object-bottom md:object-center"
-          loading="eager"
-          fetchpriority="high"
-        />
-      </picture>
-    </div>
+    <div data-hero-frame class="h-stable-svh">
+      <div class="absolute inset-x-0 top-0 h-stable-lvh">
+        <picture>
+          <source
+            media="(min-width: 768px) and (orientation: landscape), (min-width: 921px)"
+            srcset="/hero-bg.jpeg"
+          />
+          <img
+            src="/hero-bg-mobile.jpeg"
+            alt=""
+            class="hero-photo h-full w-full object-cover object-bottom md:object-center"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </picture>
 
-    <div
-      data-hero-shade
-      class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black to-transparent lg:hidden"
-      aria-hidden="true"
-    >
-    </div>
-
-    <div data-hero-overlay class="relative h-stable-svh">
-      <div data-hero-content>
-        <div data-hero-summary class="w-full max-w-2xl min-w-0">
-          <GitHubLatestCommit lang={lang} class="hero-latest-commit mb-4 flex w-full" />
-
-          <div class="fade-in">
-            <h1 data-hero-fade class="title text-lg text-white md:text-2xl lg:text-4xl">
-              {t.hero.name}
-            </h1>
-          </div>
-
-          <div class="fade-in-delay-100 mt-3">
-            <p data-hero-fade class="text-lg text-white/80 md:text-xl lg:text-2xl">
-              {t.hero.role}
-            </p>
-          </div>
-
-          <div class="fade-in-delay-200 mt-6">
-            <p data-hero-fade class="max-w-lg text-base break-words text-white/70 md:text-lg">
-              {t.hero.about}
-            </p>
-          </div>
-
-          <nav class="mt-4 flex min-w-0 flex-wrap justify-start gap-2 md:hidden">
-            <a
-              href="https://github.com/emersoftware"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hero-pill flex min-w-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white backdrop-blur-md hover:bg-white/20"
-            >
-              <GitHubIcon class="size-4" />
-              <span>GitHub</span>
-            </a>
-            <a
-              href="https://www.linkedin.com/in/emerson-salazar-rubilar"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hero-pill flex min-w-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white backdrop-blur-md hover:bg-white/20"
-            >
-              <LinkedInIcon class="size-4" />
-              <span>LinkedIn</span>
-            </a>
-            <a
-              href={`mailto:${t.hero.email}`}
-              class="hero-pill flex min-w-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white backdrop-blur-md hover:bg-white/20"
-            >
-              <Mail class="size-4" />
-              <span>email</span>
-            </a>
-          </nav>
-
-          <nav class="mt-8 hidden flex-wrap gap-3 md:flex">
-            <a
-              href="https://github.com/emersoftware"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hero-pill flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-sm text-white backdrop-blur-md hover:bg-white/20"
-            >
-              <GitHubIcon class="size-4" />
-              <span>GitHub</span>
-            </a>
-            <a
-              href="https://www.linkedin.com/in/emerson-salazar-rubilar"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hero-pill flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-sm text-white backdrop-blur-md hover:bg-white/20"
-            >
-              <LinkedInIcon class="size-4" />
-              <span>LinkedIn</span>
-            </a>
-            <button
-              id="emailButtonDesktop"
-              class="hero-pill flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-sm text-white backdrop-blur-md hover:bg-white/20"
-            >
-              <Mail class="size-4" />
-              <span>{t.hero.email}</span>
-              <Copy id="copyEmailDesktop" class="size-4" />
-              <CopyCheck id="copyEmailCheckDesktop" class="hidden size-4" />
-            </button>
-          </nav>
+        <div
+          data-hero-shade
+          class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black to-transparent lg:hidden"
+          aria-hidden="true"
+        >
         </div>
       </div>
-      <GuestCards lang={lang} />
+
+      <div data-hero-overlay class="relative h-full">
+        <div data-hero-content>
+          <div data-hero-summary class="w-full max-w-2xl min-w-0">
+            <GitHubLatestCommit lang={lang} class="hero-latest-commit mb-4 flex w-full" />
+
+            <div class="fade-in">
+              <h1 data-hero-fade class="title text-lg text-white md:text-2xl lg:text-4xl">
+                {t.hero.name}
+              </h1>
+            </div>
+
+            <div class="fade-in-delay-100 mt-3">
+              <p data-hero-fade class="text-lg text-white/80 md:text-xl lg:text-2xl">
+                {t.hero.role}
+              </p>
+            </div>
+
+            <div class="fade-in-delay-200 mt-6">
+              <p data-hero-fade class="max-w-lg text-base break-words text-white/70 md:text-lg">
+                {t.hero.about}
+              </p>
+            </div>
+
+            <nav class="mt-4 flex min-w-0 flex-wrap justify-start gap-2 md:hidden">
+              <a
+                href="https://github.com/emersoftware"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hero-pill flex min-w-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white backdrop-blur-md hover:bg-white/20"
+              >
+                <GitHubIcon class="size-4" />
+                <span>GitHub</span>
+              </a>
+              <a
+                href="https://www.linkedin.com/in/emerson-salazar-rubilar"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hero-pill flex min-w-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white backdrop-blur-md hover:bg-white/20"
+              >
+                <LinkedInIcon class="size-4" />
+                <span>LinkedIn</span>
+              </a>
+              <a
+                href={`mailto:${t.hero.email}`}
+                class="hero-pill flex min-w-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs text-white backdrop-blur-md hover:bg-white/20"
+              >
+                <Mail class="size-4" />
+                <span>email</span>
+              </a>
+            </nav>
+
+            <nav class="mt-8 hidden flex-wrap gap-3 md:flex">
+              <a
+                href="https://github.com/emersoftware"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hero-pill flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-sm text-white backdrop-blur-md hover:bg-white/20"
+              >
+                <GitHubIcon class="size-4" />
+                <span>GitHub</span>
+              </a>
+              <a
+                href="https://www.linkedin.com/in/emerson-salazar-rubilar"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hero-pill flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-sm text-white backdrop-blur-md hover:bg-white/20"
+              >
+                <LinkedInIcon class="size-4" />
+                <span>LinkedIn</span>
+              </a>
+              <button
+                id="emailButtonDesktop"
+                class="hero-pill flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-sm text-white backdrop-blur-md hover:bg-white/20"
+              >
+                <Mail class="size-4" />
+                <span>{t.hero.email}</span>
+                <Copy id="copyEmailDesktop" class="size-4" />
+                <CopyCheck id="copyEmailCheckDesktop" class="hidden size-4" />
+              </button>
+            </nav>
+          </div>
+        </div>
+        <GuestCards lang={lang} />
+      </div>
     </div>
   </section>
 

@@ -906,7 +906,7 @@ const copy = isEnglish
     background: rgb(255 249 232 / 88%);
   }
 
-  @media (min-width: 921px) and (min-height: 441px), (min-width: 700px) and (min-height: 441px) and (orientation: landscape) {
+  @container hero ((min-width: 921px) and (min-height: 441px)) or ((min-width: 700px) and (min-height: 441px) and (orientation: landscape)) {
     .guest-cards-board {
       position: absolute;
       inset: 0;
@@ -977,13 +977,13 @@ const copy = isEnglish
       --note-delay: 280ms;
     }
 
-    @media (max-width: 1100px), (max-height: 600px) {
+    @container hero (max-width: 1100px) or (max-height: 600px) {
       .guest-cards-board article {
         padding: 0.3rem;
       }
     }
 
-    @media (max-height: 500px) {
+    @container hero (max-height: 500px) {
       .guest-cards-board article {
         padding: 0.1875rem;
       }
@@ -1012,7 +1012,7 @@ const copy = isEnglish
     }
   }
 
-  @media (max-width: 920px) and (min-height: 441px) and (orientation: portrait) {
+  @container hero (max-width: 920px) and (min-height: 441px) and (orientation: portrait) {
     [data-hero-cards] {
       align-self: end;
       justify-self: start;
@@ -1093,7 +1093,7 @@ const copy = isEnglish
     }
   }
 
-  @media (max-height: 440px), (max-width: 699px) and (orientation: landscape) {
+  @container hero (max-height: 440px) or ((max-width: 699px) and (orientation: landscape)) {
     [data-hero-cards] {
       align-self: center;
       width: min(100%, 13rem);
